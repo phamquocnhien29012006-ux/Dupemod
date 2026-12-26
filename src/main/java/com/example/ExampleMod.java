@@ -22,7 +22,7 @@ public class ExampleMod implements ModInitializer {
 			// Khong dat .requires(...) de dung duoc ngay ca khi tat cheats trong Singleplayer
 			dispatcher.register(Commands.literal("dupe")
 				.executes(context -> executeDupe(context, -1))
-				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 64))
+				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 2304))
 					.executes(context -> executeDupe(context, IntegerArgumentType.getInteger(context, "amount")))
 				)
 			);
@@ -46,16 +46,24 @@ public class ExampleMod implements ModInitializer {
 			return 0;
 		}
 
-		int copyCount = requestedAmount > 0 ? requestedAmount : held.getCount();
-		ItemStack duplicate = held.copy();
-		duplicate.setCount(Math.min(copyCount, duplicate.getMaxStackSize()));
+		int totalToGive = requestedAmount > 0 ? requestedAmount : held.getCount();
+		int maxStack = held.getMaxStackSize();
+		String dupedName = held.getHoverName().getString();
+		int remaining = totalToGive;
 
-		if (!player.getInventory().add(duplicate)) {
-			player.drop(duplicate, false);
+		while (remaining > 0) {
+			int giveCount = Math.min(remaining, maxStack);
+			ItemStack stack = held.copy();
+			stack.setCount(giveCount);
+
+			if (!player.getInventory().add(stack)) {
+				player.drop(stack, false);
+			}
+			remaining -= giveCount;
 		}
 
 		source.sendSuccess(
-			() -> Component.literal("Da dupe x" + duplicate.getCount() + " " + duplicate.getHoverName().getString()),
+			() -> Component.literal("Da dupe x" + totalToGive + " " + dupedName),
 			false
 		);
 		return 1;
