@@ -13,13 +13,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ExampleMod implements ModInitializer {
-	public static final String MOD_ID = "modid";
+	public static final String MOD_ID = "simpledupemod";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
 	public void onInitialize() {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-			// Khong dat .requires(...) de dung duoc ngay ca khi tat cheats trong Singleplayer
 			dispatcher.register(Commands.literal("dupe")
 				.executes(context -> executeDupe(context, -1))
 				.then(Commands.argument("amount", IntegerArgumentType.integer(1, 2304))
@@ -28,7 +27,7 @@ public class ExampleMod implements ModInitializer {
 			);
 		});
 
-		LOGGER.info("SimpleDupeMod initialized!");
+		LOGGER.info("SimpleDupeMod initialized (no mixins)!");
 	}
 
 	private static int executeDupe(CommandContext<CommandSourceStack> context, int requestedAmount) {
